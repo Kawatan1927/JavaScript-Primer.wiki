@@ -66,3 +66,62 @@ console.log(addPrefix("文字列", "カスタム:")); // => "カスタム:文字
 ```
 →constを使って宣言と同時に代入することが可能！
 ※if文を使った場合は、宣言と代入を分ける必要があるため、const使用不可。letを使う必要あり
+
+# 明示的な型変換
+## 暗黙的な型変換とは
+### 等価演算子の暗黙的な型変換
+等価演算子はオペラント同士が同じ型となるように暗黙的な型変換をしてから比較するため、問題がある
+[等価演算子の暗黙的な型変換対照表](https://dorey.github.io/JavaScript-Equality-Table/)
+### 様々な暗黙的な型変換
+プラス演算子：数値の加算と文字列の結合を両方実行できるように定義されている
+　　　　　　　JavaScriptでは文字列の結合を優先する使用
+## 明示的な型変換
+### 任意の値→真偽値
+Booleanコンストラクタ関数を使うことで、任意の値をtrueまたはfalseの真偽値に変換可能
+falsyな値がfalseに変換され、それ以外の値はtrueへと変換される
+### 数値等→文字列
+Stringコンストラクタ関数を使うことで、真偽値、数値、文字列、undefined、null、シンボルのプリミティブ型の値を文字列に変換可能
+配列・オブジェクトの変換に対してはより適切なメソッドがあるのでそちらを使うべき(join/JSON.stringfy)
+### 文字列→数値
+Numberコンストラクタ関数:文字列から数値へ明示的に変換
+Number.parseInt(文字列, 基数):文字列から整数を取り出して基数として変換
+```javascript
+// ユーザー入力を文字列として受け取る
+const input = window.prompt("数字を入力してください", "42");
+// 文字列を数値に変換する
+const num = Number(input);
+console.log(typeof num); // => "number"
+console.log(num); // 入力された文字列を数値に変換したもの
+
+// "1"をパースして10進数として取り出す
+console.log(Number.parseInt("1", 10)); // => 1
+// 余計な文字は無視してパースした結果を返す
+console.log(Number.parseInt("42px", 10)); // => 42
+console.log(Number.parseInt("10.5", 10)); // => 10
+// 文字列をパースして浮動小数点数として取り出す
+console.log(Number.parseFloat("1")); // => 1
+console.log(Number.parseFloat("42.5px")); // => 42.5
+console.log(Number.parseFloat("10.5")); // => 10.5
+```
+
+* 数字以外の文字列を渡すとNaNを返す
+→任意の値から数値へ変換したい場合はNaNになってしまった場合の処理を記述する必要あり
+### NaNについて
+* NaNは何と演算しても結果はNaNになる
+* Number型の一種
+* 自分自身と一致しない→この特徴を利用してNaNであるかの判定可能
+
+### 空文字列かどうかを判定する
+空文字列とは「String型で文字長が0の値」であると定義することで判定可能
+```javascript
+// 空文字列かどうかを判定
+function isEmptyString(str) {
+    // String型でlengthが0の値の場合はtrueを返す
+    return typeof str === "string" && str.length === 0;
+}
+console.log(isEmptyString("")); // => true
+// falsyな値でも正しく判定できる
+console.log(isEmptyString(0)); // => false
+console.log(isEmptyString()); // => false
+```
+
